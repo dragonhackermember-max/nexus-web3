@@ -60,4 +60,98 @@ section{padding:95px max(6%,calc((100% - 1200px)/2));border-top:1px solid #123c2
 <section id="roadmap"><div class="kicker">04 / ROADMAP</div><h2 class="section-title">The journey forward.</h2><div class="roadmap"><article class="phase"><small>PHASE 01</small><h3>Foundations</h3><p>Web development and blockchain basics.</p></article><article class="phase"><small>PHASE 02</small><h3>Build</h3><p>Frontend projects and smart contract basics.</p></article><article class="phase"><small>PHASE 03</small><h3>Explore</h3><p>DeFi, dApps, wallets, and Web3 tools.</p></article><article class="phase"><small>PHASE 04</small><h3>Contribute</h3><p>Ship projects and learn with the community.</p></article></div></section>
 <section id="contact"><div class="contact"><div class="kicker">05 / CONNECT</div><h2 class="section-title">Let's build the future.</h2><p class="desc">Have an idea or want to connect about Web3? Let's start a conversation.</p><div class="social"><a href="mailto:hello@nexusweb3.dev">EMAIL ↗</a><a href="https://github.com/">GITHUB ↗</a><a href="https://x.com/">X / TWITTER ↗</a></div></div></section>
 <footer><span>© 2026 NEXUS WEB3</span><span>BUILT FOR THE DECENTRALIZED FUTURE ◈</span></footer>
-</body></html>
+<style>
+.art {
+  pointer-events: auto !important;
+}
+#belle3d {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#belle3d canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+</style>
+
+<script type="module">
+import * as THREE from "https://esm.sh/three@0.160.0";
+import { FBXLoader } from "https://esm.sh/three@0.160.0/examples/jsm/loaders/FBXLoader.js";
+import { OrbitControls } from "https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js";
+
+const art = document.querySelector(".art");
+const oldArt = art.querySelector("svg");
+oldArt.style.display = "none";
+
+const mount = document.createElement("div");
+mount.id = "belle3d";
+art.appendChild(mount);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+camera.position.set(0, 0, 6);
+
+const renderer = new THREE.WebGLRenderer({
+  alpha: true,
+  antialias: true
+});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+mount.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x183322, 2));
+const light = new THREE.DirectionalLight(0xffffff, 3);
+light.position.set(3, 5, 5);
+scene.add(light);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 1;
+controls.enablePan = false;
+
+const manager = new THREE.LoadingManager();
+manager.setURLModifier(url => {
+  const name = decodeURIComponent(url.split(/[\\/]/).pop().split("?")[0]);
+  return new URL("./" + name, location.href).href;
+});
+
+new FBXLoader(manager).load(
+  "./BelleHomewear.fbx",
+  model => {
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+
+    model.position.sub(center);
+    model.scale.setScalar(3.5 / Math.max(size.x, size.y, size.z));
+    scene.add(model);
+    controls.target.set(0, 0, 0);
+    controls.update();
+  },
+  undefined,
+  error => console.error("Belle gagal dimuat:", error)
+);
+
+function resize() {
+  const w = mount.clientWidth;
+  const h = mount.clientHeight;
+  if (!w || !h) return;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+
+new ResizeObserver(resize).observe(mount);
+resize();
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script></body></html>
